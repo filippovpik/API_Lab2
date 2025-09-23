@@ -2,10 +2,11 @@
 {
     public class SmsSender: INotificationSender
     {
+        public string Type=>"SMS";
         public void SendNotification(string to, string message, string service)
         {
             // Симуляция отправки sms
-            Console.WriteLine($"{service} для {to}: {message}");
+            Console.WriteLine($"SMS для {to}: {message}");
         }
     }
 }

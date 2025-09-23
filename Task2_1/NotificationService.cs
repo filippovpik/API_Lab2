@@ -2,15 +2,13 @@
 {
     public class NotificationService
     {        
-        private ILogger _logger;
-        private INotificationSender _emailSender;
-        private INotificationSender _smsSender;
+        private readonly ILogger _logger;
+        private readonly Dictionary<string, INotificationSender> _senders;        
 
-        public NotificationService(ILogger filelogger, INotificationSender emailsender, INotificationSender smssender)
-        {
-            _smsSender= smssender;
-            _emailSender = emailsender;
+        public NotificationService(ILogger filelogger, IEnumerable<INotificationSender> senders)
+        {            
             _logger = filelogger;
+            _senders=senders.ToDictionary(s=>s.Type, StringComparer.OrdinalIgnoreCase);
         }
 
         public void SendNotification(string message, string recipient, string service)
@@ -19,16 +17,12 @@
             string formattedMessage = $"Уведомление: {message}";
 
             // Отправка уведомления и логирование
-            if (service == "Email")
+            if (_senders.TryGetValue(service, out var sender))
             {
-                _emailSender.SendNotification(recipient, formattedMessage, service);
-                _logger.Log($"Отправлено уведомление для {recipient} ");
-            }
-            else if (service == "SMS")
-            {
-                _smsSender.SendNotification(recipient, formattedMessage, service);
-                _logger.Log($"Отправлено уведомление для {recipient} ");
-            }
+                sender.SendNotification(recipient, formattedMessage, service);
+                _logger.Log($"Отправлено уведомление для {recipient} через {service} ");
+            }            
+            
             else
             {
                 Console.WriteLine("Введён некорректный сервис");                
